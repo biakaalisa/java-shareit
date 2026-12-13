@@ -43,10 +43,6 @@ public class InMemoryItemStorage implements ItemStorage {
 
     @Override
     public List<Item> search(String text) {
-        if (text == null || text.isBlank()) {
-            return List.of();
-        }
-
         String query = text.toLowerCase(Locale.ROOT);
 
         return items.values().stream()

@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import ru.practicum.shareit.exception.ConflictException;
 import ru.practicum.shareit.exception.NotFoundException;
-import ru.practicum.shareit.exception.ValidationException;
 import ru.practicum.shareit.user.User;
 import ru.practicum.shareit.user.UserMapper;
 import ru.practicum.shareit.user.dto.UserDto;
@@ -32,23 +31,17 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDto update(Long userId, UserDto userDto) {
-        User user = userStorage.findById(userId)
-                .orElseThrow(() -> new NotFoundException(
-                        "Пользователь с ID " + userId + " не найден"));
+        User user = getUserOrThrow(userId);
 
-        if (userDto.getName() != null) {
-            if (userDto.getName().isBlank()) {
-                throw new ValidationException("Имя не может быть пустым");
-            }
-        }
+        String name = userDto.getName();
+        String email = userDto.getEmail();
 
-        if (userDto.getEmail() != null) {
-            if (userDto.getEmail().isBlank()
-                    || !userDto.getEmail().matches("^[^\\s@]+@[^\\s@]+$")) {
-                throw new ValidationException("Некорректный email");
-            }
+        boolean validEmail = email != null
+                && !email.isBlank()
+                && email.matches("^[^\\s@]+@[^\\s@]+$");
 
-            userStorage.findByEmail(userDto.getEmail())
+        if (validEmail) {
+            userStorage.findByEmail(email)
                     .filter(existingUser -> !existingUser.getId().equals(userId))
                     .ifPresent(existingUser -> {
                         throw new ConflictException(
@@ -56,12 +49,12 @@ public class UserServiceImpl implements UserService {
                     });
         }
 
-        if (userDto.getName() != null) {
-            user.setName(userDto.getName());
+        if (name != null && !name.isBlank()) {
+            user.setName(name);
         }
 
-        if (userDto.getEmail() != null) {
-            user.setEmail(userDto.getEmail());
+        if (validEmail) {
+            user.setEmail(email);
         }
 
         return UserMapper.toUserDto(userStorage.update(user));
@@ -69,10 +62,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDto findById(Long userId) {
-        User user = userStorage.findById(userId)
-                .orElseThrow(() -> new NotFoundException(
-                        "Пользователь с ID " + userId + " не найден"));
-
+        User user = getUserOrThrow(userId);
         return UserMapper.toUserDto(user);
     }
 
@@ -85,10 +75,13 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void delete(Long userId) {
-        userStorage.findById(userId)
+        getUserOrThrow(userId);
+        userStorage.delete(userId);
+    }
+
+    private User getUserOrThrow(Long userId) {
+        return userStorage.findById(userId)
                 .orElseThrow(() -> new NotFoundException(
                         "Пользователь с ID " + userId + " не найден"));
-
-        userStorage.delete(userId);
     }
 }

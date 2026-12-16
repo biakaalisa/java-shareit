@@ -1,12 +1,13 @@
-
 package ru.practicum.shareit.item;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import ru.practicum.shareit.item.dto.ItemDto;
+import ru.practicum.shareit.item.dto.ItemWithBookingsDto;
 import ru.practicum.shareit.item.service.ItemService;
-
+import ru.practicum.shareit.item.dto.CommentDto;
+import ru.practicum.shareit.item.dto.CommentRequestDto;
 import java.util.List;
 
 @RestController
@@ -36,14 +37,15 @@ public class ItemController {
     }
 
     @GetMapping("/{itemId}")
-    public ItemDto findById(@PathVariable Long itemId) {
-        return itemService.findById(itemId);
+    public ItemWithBookingsDto findById(
+            @RequestHeader(USER_ID_HEADER) Long userId,
+            @PathVariable Long itemId) {
+        return itemService.findById(userId, itemId);
     }
 
     @GetMapping
-    public List<ItemDto> findAllByOwnerId(
+    public List<ItemWithBookingsDto> findAllByOwnerId(
             @RequestHeader(USER_ID_HEADER) Long userId) {
-
         return itemService.findAllByOwnerId(userId);
     }
 
@@ -55,5 +57,14 @@ public class ItemController {
     @GetMapping("/search")
     public List<ItemDto> search(@RequestParam String text) {
         return itemService.search(text);
+    }
+
+    @PostMapping("/{itemId}/comment")
+    public CommentDto createComment(
+            @RequestHeader(USER_ID_HEADER) Long userId,
+            @PathVariable Long itemId,
+            @Valid @RequestBody CommentRequestDto commentDto) {
+
+        return itemService.createComment(userId, itemId, commentDto);
     }
 }

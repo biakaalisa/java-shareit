@@ -75,4 +75,10 @@ public class ErrorHandler {
         log.error("Непредвиденная ошибка", exception);
         return new ErrorResponse("Внутренняя ошибка сервера");
     }
+
+    @ExceptionHandler(ForbiddenException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ErrorResponse handleForbidden(ForbiddenException exception) {
+        return new ErrorResponse(exception.getMessage());
+    }
 }

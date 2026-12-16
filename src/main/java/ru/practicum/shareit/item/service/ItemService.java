@@ -1,6 +1,9 @@
 package ru.practicum.shareit.item.service;
 
 import ru.practicum.shareit.item.dto.ItemDto;
+import ru.practicum.shareit.item.dto.ItemWithBookingsDto;
+import ru.practicum.shareit.item.dto.CommentDto;
+import ru.practicum.shareit.item.dto.CommentRequestDto;
 
 import java.util.List;
 
@@ -10,11 +13,13 @@ public interface ItemService {
 
     ItemDto update(Long userId, Long itemId, ItemDto itemDto);
 
-    ItemDto findById(Long itemId);
+    ItemWithBookingsDto findById(Long userId, Long itemId);
 
-    List<ItemDto> findAllByOwnerId(Long userId);
+    List<ItemWithBookingsDto> findAllByOwnerId(Long userId);
+
+    List<ItemDto> search(String text);
 
     List<ItemDto> findAll();
 
-    List<ItemDto> search(String text);
+    CommentDto createComment(Long userId, Long itemId, CommentRequestDto commentDto);
 }

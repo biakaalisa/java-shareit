@@ -2,6 +2,8 @@ package ru.practicum.shareit.user;
 
 import ru.practicum.shareit.user.dto.UserDto;
 
+import java.util.List;
+
 public class UserMapper {
 
     public static UserDto toUserDto(User user) {
@@ -22,5 +24,12 @@ public class UserMapper {
         user.setEmail(dto.getEmail());
 
         return user;
+    }
+
+    public static List<UserDto> toUserDtoList(List<User> users) {
+        return users
+                .stream()
+                .map(UserMapper::toUserDto)
+                .toList();
     }
 }

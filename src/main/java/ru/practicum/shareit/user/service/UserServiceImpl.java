@@ -2,34 +2,36 @@ package ru.practicum.shareit.user.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.shareit.exception.ConflictException;
 import ru.practicum.shareit.exception.NotFoundException;
 import ru.practicum.shareit.user.User;
 import ru.practicum.shareit.user.UserMapper;
 import ru.practicum.shareit.user.dto.UserDto;
-import ru.practicum.shareit.user.storage.UserStorage;
+import ru.practicum.shareit.user.repository.UserRepository;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class UserServiceImpl implements UserService {
 
-    private final UserStorage userStorage;
+    private final UserRepository userRepository;
 
     @Override
+    @Transactional
     public UserDto create(UserDto userDto) {
-        if (userStorage.findByEmail(userDto.getEmail()).isPresent()) {
-            throw new ConflictException("Пользователь с таким email уже существует");
-        }
+        validateUniqueEmail(userDto.getEmail(), null);
 
         User user = UserMapper.toUser(userDto);
-        User savedUser = userStorage.create(user);
+        user.setId(null);
 
-        return UserMapper.toUserDto(savedUser);
+        return UserMapper.toUserDto(userRepository.save(user));
     }
 
     @Override
+    @Transactional
     public UserDto update(Long userId, UserDto userDto) {
         User user = getUserOrThrow(userId);
 
@@ -41,12 +43,7 @@ public class UserServiceImpl implements UserService {
                 && email.matches("^[^\\s@]+@[^\\s@]+$");
 
         if (validEmail) {
-            userStorage.findByEmail(email)
-                    .filter(existingUser -> !existingUser.getId().equals(userId))
-                    .ifPresent(existingUser -> {
-                        throw new ConflictException(
-                                "Пользователь с таким email уже существует");
-                    });
+            validateUniqueEmail(email, userId);
         }
 
         if (name != null && !name.isBlank()) {
@@ -57,31 +54,38 @@ public class UserServiceImpl implements UserService {
             user.setEmail(email);
         }
 
-        return UserMapper.toUserDto(userStorage.update(user));
-    }
-
-    @Override
-    public UserDto findById(Long userId) {
-        User user = getUserOrThrow(userId);
         return UserMapper.toUserDto(user);
     }
 
     @Override
-    public List<UserDto> findAll() {
-        return userStorage.findAll().stream()
-                .map(UserMapper::toUserDto)
-                .toList();
+    public UserDto findById(Long userId) {
+        return UserMapper.toUserDto(getUserOrThrow(userId));
     }
 
     @Override
+    public List<UserDto> findAll() {
+        return UserMapper.toUserDtoList(userRepository.findAll());
+    }
+
+    @Override
+    @Transactional
     public void delete(Long userId) {
-        getUserOrThrow(userId);
-        userStorage.delete(userId);
+        User user = getUserOrThrow(userId);
+        userRepository.delete(user);
     }
 
     private User getUserOrThrow(Long userId) {
-        return userStorage.findById(userId)
+        return userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException(
                         "Пользователь с ID " + userId + " не найден"));
+    }
+
+    private void validateUniqueEmail(String email, Long userId) {
+        userRepository.findByEmail(email)
+                .filter(existingUser -> !existingUser.getId().equals(userId))
+                .ifPresent(existingUser -> {
+                    throw new ConflictException(
+                            "Пользователь с таким email уже существует");
+                });
     }
 }

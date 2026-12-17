@@ -7,17 +7,14 @@ import ru.practicum.shareit.booking.Booking;
 import ru.practicum.shareit.booking.BookingStatus;
 import ru.practicum.shareit.booking.repository.BookingRepository;
 import ru.practicum.shareit.exception.NotFoundException;
-import ru.practicum.shareit.item.ItemMapper;
+import ru.practicum.shareit.item.*;
 import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.dto.ItemWithBookingsDto;
-import ru.practicum.shareit.item.Item;
 import ru.practicum.shareit.item.repository.ItemRepository;
 import ru.practicum.shareit.user.User;
 import ru.practicum.shareit.user.repository.UserRepository;
-import ru.practicum.shareit.item.CommentMapper;
 import ru.practicum.shareit.item.dto.CommentDto;
 import ru.practicum.shareit.item.dto.CommentRequestDto;
-import ru.practicum.shareit.item.Comment;
 import ru.practicum.shareit.item.repository.CommentRepository;
 import ru.practicum.shareit.exception.ValidationException;
 
@@ -35,18 +32,19 @@ public class ItemServiceImpl implements ItemService {
     private final UserRepository userRepository;
     private final BookingRepository bookingRepository;
     private final CommentRepository commentRepository;
-
+    private final CommentMapper commentMapper;
+    private final ItemMapper itemMapper;
 
     @Override
     @Transactional
     public ItemDto create(Long userId, ItemDto itemDto) {
         User owner = getUserOrThrow(userId);
 
-        Item item = ItemMapper.toItem(itemDto);
+        Item item = itemMapper.toItem(itemDto);
         item.setId(null);
         item.setOwner(owner);
 
-        return ItemMapper.toItemDto(itemRepository.save(item));
+        return itemMapper.toItemDto(itemRepository.save(item));
     }
 
     @Override
@@ -73,7 +71,7 @@ public class ItemServiceImpl implements ItemService {
             item.setAvailable(itemDto.getAvailable());
         }
 
-        return ItemMapper.toItemDto(item);
+        return itemMapper.toItemDto(item);
     }
 
     @Override
@@ -84,7 +82,7 @@ public class ItemServiceImpl implements ItemService {
                 .findAllByItem_IdInOrderByCreatedAsc(List.of(itemId));
 
         if (!item.getOwner().getId().equals(userId)) {
-            return ItemMapper.toItemWithBookingsDto(
+            return itemMapper.toItemWithBookingsDto(
                     item, null, null, comments);
         }
 
@@ -145,12 +143,12 @@ public class ItemServiceImpl implements ItemService {
             return List.of();
         }
 
-        return ItemMapper.toItemDtoList(itemRepository.search(text));
+        return itemMapper.toItemDtoList(itemRepository.search(text));
     }
 
     @Override
     public List<ItemDto> findAll() {
-        return ItemMapper.toItemDtoList(itemRepository.findAll());
+        return itemMapper.toItemDtoList(itemRepository.findAll());
     }
 
     @Override
@@ -175,13 +173,13 @@ public class ItemServiceImpl implements ItemService {
                     "Пользователь не завершил аренду данной вещи");
         }
 
-        Comment comment = CommentMapper.toComment(commentDto);
+        Comment comment = commentMapper.toComment(commentDto);
 
         comment.setAuthor(author);
         comment.setItem(item);
         comment.setCreated(now);
 
-        return CommentMapper.toCommentDto(
+        return commentMapper.toCommentDto(
                 commentRepository.save(comment));
     }
 
@@ -203,7 +201,7 @@ public class ItemServiceImpl implements ItemService {
             }
         }
 
-        return ItemMapper.toItemWithBookingsDto(
+        return itemMapper.toItemWithBookingsDto(
                 item, lastBooking, nextBooking, comments);
     }
 

@@ -18,16 +18,17 @@ import java.util.List;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final UserMapper userMapper;
 
     @Override
     @Transactional
     public UserDto create(UserDto userDto) {
         validateUniqueEmail(userDto.getEmail(), null);
 
-        User user = UserMapper.toUser(userDto);
+        User user = userMapper.toUser(userDto);
         user.setId(null);
 
-        return UserMapper.toUserDto(userRepository.save(user));
+        return userMapper.toUserDto(userRepository.save(user));
     }
 
     @Override
@@ -54,17 +55,17 @@ public class UserServiceImpl implements UserService {
             user.setEmail(email);
         }
 
-        return UserMapper.toUserDto(user);
+        return userMapper.toUserDto(user);
     }
 
     @Override
     public UserDto findById(Long userId) {
-        return UserMapper.toUserDto(getUserOrThrow(userId));
+        return userMapper.toUserDto(getUserOrThrow(userId));
     }
 
     @Override
     public List<UserDto> findAll() {
-        return UserMapper.toUserDtoList(userRepository.findAll());
+        return userMapper.toUserDtoList(userRepository.findAll());
     }
 
     @Override

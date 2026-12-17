@@ -33,6 +33,7 @@ public class BookingServiceImpl implements BookingService {
     private final BookingRepository bookingRepository;
     private final UserRepository userRepository;
     private final ItemRepository itemRepository;
+    private final BookingMapper bookingMapper;
 
     @Override
     @Transactional
@@ -52,13 +53,13 @@ public class BookingServiceImpl implements BookingService {
                     "Вещь недоступна для бронирования");
         }
 
-        Booking booking = BookingMapper.toBooking(bookingDto);
+        Booking booking = bookingMapper.toBooking(bookingDto);
 
         booking.setItem(item);
         booking.setBooker(booker);
         booking.setStatus(BookingStatus.WAITING);
 
-        return BookingMapper.toBookingDto(
+        return bookingMapper.toBookingDto(
                 bookingRepository.save(booking));
     }
 
@@ -81,7 +82,7 @@ public class BookingServiceImpl implements BookingService {
                 ? BookingStatus.APPROVED
                 : BookingStatus.REJECTED);
 
-        return BookingMapper.toBookingDto(booking);
+        return bookingMapper.toBookingDto(booking);
     }
 
     @Override
@@ -97,7 +98,7 @@ public class BookingServiceImpl implements BookingService {
                     "Бронирование недоступно пользователю");
         }
 
-        return BookingMapper.toBookingDto(booking);
+        return bookingMapper.toBookingDto(booking);
     }
 
     @Override
@@ -130,7 +131,7 @@ public class BookingServiceImpl implements BookingService {
                             userId, BookingStatus.REJECTED, BOOKING_SORT);
         };
 
-        return BookingMapper.toBookingDtoList(bookings);
+        return bookingMapper.toBookingDtoList(bookings);
     }
 
     @Override
@@ -163,7 +164,7 @@ public class BookingServiceImpl implements BookingService {
                             userId, BookingStatus.REJECTED, BOOKING_SORT);
         };
 
-        return BookingMapper.toBookingDtoList(bookings);
+        return bookingMapper.toBookingDtoList(bookings);
     }
 
     private User getUserOrThrow(Long userId) {

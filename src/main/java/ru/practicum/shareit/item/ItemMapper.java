@@ -1,60 +1,42 @@
 package ru.practicum.shareit.item;
 
+import org.mapstruct.InjectionStrategy;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.ReportingPolicy;
 import ru.practicum.shareit.booking.Booking;
-import ru.practicum.shareit.booking.BookingMapper;
+import ru.practicum.shareit.booking.BookingShortMapper;
 import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.dto.ItemWithBookingsDto;
 
 import java.util.List;
 
-public class ItemMapper {
+@Mapper(
+        componentModel = "spring",
+        uses = {BookingShortMapper.class, CommentMapper.class},
+        injectionStrategy = InjectionStrategy.CONSTRUCTOR,
+        unmappedTargetPolicy = ReportingPolicy.ERROR
+)
+public interface ItemMapper {
 
-    public static ItemDto toItemDto(Item item) {
-        ItemDto dto = new ItemDto();
+    ItemDto toItemDto(Item item);
 
-        fillItemDto(item, dto);
+    @Mapping(target = "owner", ignore = true)
+    @Mapping(target = "request", ignore = true)
+    Item toItem(ItemDto itemDto);
 
-        return dto;
-    }
+    List<ItemDto> toItemDtoList(List<Item> items);
 
-    public static Item toItem(ItemDto dto) {
-        Item item = new Item();
-
-        item.setId(dto.getId());
-        item.setName(dto.getName());
-        item.setDescription(dto.getDescription());
-        item.setAvailable(dto.getAvailable());
-
-        return item;
-    }
-
-    public static List<ItemDto> toItemDtoList(List<Item> items) {
-        return items.stream()
-                .map(ItemMapper::toItemDto)
-                .toList();
-    }
-
-    public static ItemWithBookingsDto toItemWithBookingsDto(
+    @Mapping(source = "item.id", target = "id")
+    @Mapping(source = "item.name", target = "name")
+    @Mapping(source = "item.description", target = "description")
+    @Mapping(source = "item.available", target = "available")
+    @Mapping(source = "lastBooking", target = "lastBooking")
+    @Mapping(source = "nextBooking", target = "nextBooking")
+    @Mapping(source = "comments", target = "comments")
+    ItemWithBookingsDto toItemWithBookingsDto(
             Item item,
             Booking lastBooking,
             Booking nextBooking,
-            List<Comment> comments) {
-
-        ItemWithBookingsDto dto = new ItemWithBookingsDto();
-
-        fillItemDto(item, dto);
-
-        dto.setLastBooking(BookingMapper.toBookingShortDto(lastBooking));
-        dto.setNextBooking(BookingMapper.toBookingShortDto(nextBooking));
-        dto.setComments(CommentMapper.toCommentDtoList(comments));
-
-        return dto;
-    }
-
-    private static void fillItemDto(Item item, ItemDto dto) {
-        dto.setId(item.getId());
-        dto.setName(item.getName());
-        dto.setDescription(item.getDescription());
-        dto.setAvailable(item.getAvailable());
-    }
+            List<Comment> comments);
 }

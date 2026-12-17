@@ -1,34 +1,28 @@
 package ru.practicum.shareit.item;
 
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.ReportingPolicy;
 import ru.practicum.shareit.item.dto.CommentDto;
 import ru.practicum.shareit.item.dto.CommentRequestDto;
+import ru.practicum.shareit.item.Comment;
 
 import java.util.List;
 
-public class CommentMapper {
+@Mapper(
+        componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.ERROR
+)
+public interface CommentMapper {
 
-    public static CommentDto toCommentDto(Comment comment) {
-        CommentDto dto = new CommentDto();
+    @Mapping(source = "author.name", target = "authorName")
+    CommentDto toCommentDto(Comment comment);
 
-        dto.setId(comment.getId());
-        dto.setText(comment.getText());
-        dto.setAuthorName(comment.getAuthor().getName());
-        dto.setCreated(comment.getCreated());
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "item", ignore = true)
+    @Mapping(target = "author", ignore = true)
+    @Mapping(target = "created", ignore = true)
+    Comment toComment(CommentRequestDto commentDto);
 
-        return dto;
-    }
-
-    public static Comment toComment(CommentRequestDto dto) {
-        Comment comment = new Comment();
-
-        comment.setText(dto.getText());
-
-        return comment;
-    }
-
-    public static List<CommentDto> toCommentDtoList(List<Comment> comments) {
-        return comments.stream()
-                .map(CommentMapper::toCommentDto)
-                .toList();
-    }
+    List<CommentDto> toCommentDtoList(List<Comment> comments);
 }

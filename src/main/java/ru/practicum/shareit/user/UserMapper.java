@@ -1,26 +1,20 @@
 package ru.practicum.shareit.user;
 
+import org.mapstruct.Mapper;
+import org.mapstruct.ReportingPolicy;
 import ru.practicum.shareit.user.dto.UserDto;
 
-public class UserMapper {
+import java.util.List;
 
-    public static UserDto toUserDto(User user) {
-        UserDto dto = new UserDto();
+@Mapper(
+        componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.ERROR
+)
+public interface UserMapper {
 
-        dto.setId(user.getId());
-        dto.setName(user.getName());
-        dto.setEmail(user.getEmail());
+    UserDto toUserDto(User user);
 
-        return dto;
-    }
+    User toUser(UserDto userDto);
 
-    public static User toUser(UserDto dto) {
-        User user = new User();
-
-        user.setId(dto.getId());
-        user.setName(dto.getName());
-        user.setEmail(dto.getEmail());
-
-        return user;
-    }
+    List<UserDto> toUserDtoList(List<User> users);
 }

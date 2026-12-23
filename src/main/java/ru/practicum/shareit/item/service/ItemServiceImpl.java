@@ -11,6 +11,8 @@ import ru.practicum.shareit.item.*;
 import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.dto.ItemWithBookingsDto;
 import ru.practicum.shareit.item.repository.ItemRepository;
+import ru.practicum.shareit.request.ItemRequest;
+import ru.practicum.shareit.request.repository.ItemRequestRepository;
 import ru.practicum.shareit.user.User;
 import ru.practicum.shareit.user.repository.UserRepository;
 import ru.practicum.shareit.item.dto.CommentDto;
@@ -34,6 +36,7 @@ public class ItemServiceImpl implements ItemService {
     private final CommentRepository commentRepository;
     private final CommentMapper commentMapper;
     private final ItemMapper itemMapper;
+    private final ItemRequestRepository itemRequestRepository;
 
     @Override
     @Transactional
@@ -44,7 +47,14 @@ public class ItemServiceImpl implements ItemService {
         item.setId(null);
         item.setOwner(owner);
 
-        return itemMapper.toItemDto(itemRepository.save(item));
+        if (itemDto.getRequestId() != null) {
+            ItemRequest request = getRequestOrThrow(itemDto.getRequestId());
+            item.setRequest(request);
+        }
+
+        Item savedItem = itemRepository.save(item);
+
+        return itemMapper.toItemDto(savedItem);
     }
 
     @Override
@@ -215,5 +225,12 @@ public class ItemServiceImpl implements ItemService {
         return itemRepository.findById(itemId)
                 .orElseThrow(() -> new NotFoundException(
                         "Вещь с ID " + itemId + " не найдена"));
+    }
+
+    private ItemRequest getRequestOrThrow(Long requestId) {
+        return itemRequestRepository.findById(requestId)
+                .orElseThrow(() -> new NotFoundException(
+                        "Запрос с ID " + requestId + " не найден"
+                ));
     }
 }

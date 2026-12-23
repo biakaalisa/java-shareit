@@ -1,5 +1,6 @@
 package ru.practicum.shareit.item.repository;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -21,4 +22,10 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
             )
             """)
     List<Item> search(@Param("text") String text);
+
+    @EntityGraph(attributePaths = {"owner", "request"})
+    List<Item> findAllByRequest_IdOrderByIdAsc(Long requestId);
+
+    @EntityGraph(attributePaths = {"owner", "request"})
+    List<Item> findAllByRequest_IdInOrderByIdAsc(List<Long> requestIds);
 }

@@ -19,6 +19,7 @@ import java.util.List;
 )
 public interface ItemMapper {
 
+    @Mapping(source = "request.id", target = "requestId")
     ItemDto toItemDto(Item item);
 
     @Mapping(target = "owner", ignore = true)
@@ -31,6 +32,7 @@ public interface ItemMapper {
     @Mapping(source = "item.name", target = "name")
     @Mapping(source = "item.description", target = "description")
     @Mapping(source = "item.available", target = "available")
+    @Mapping(source = "item.request.id", target = "requestId")
     @Mapping(source = "lastBooking", target = "lastBooking")
     @Mapping(source = "nextBooking", target = "nextBooking")
     @Mapping(source = "comments", target = "comments")
